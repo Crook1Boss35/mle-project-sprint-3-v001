@@ -1,0 +1,19 @@
+FROM python:3.10.20-slim-bookworm
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt services/requirements.txt
+COPY models/real_estate_price_v4/requirements.txt services/models/real_estate_price_v4/requirements.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/python -m pip install --no-cache-dir -r services/requirements.txt \
+    && /opt/venv/bin/python -m pip check
+
+COPY ml_service/ services/ml_service/
+COPY models/real_estate_price_v4/ services/models/real_estate_price_v4/
+
+EXPOSE 8000
+CMD ["/opt/venv/bin/python", "-B", "-m", "uvicorn", "services.ml_service.app:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,31 @@
+artifact_path: model
+flavors:
+  python_function:
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.10.12
+  sklearn:
+    code: code
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.4.1.post1
+mlflow_version: 2.7.1
+model_uuid: 245e2643663a4852be14530c49854493
+run_id: 4acb929e55274783bb95f5f00491072b
+signature:
+  inputs: '[{"type": "long", "name": "floor"}, {"type": "boolean", "name": "is_apartment"},
+    {"type": "double", "name": "kitchen_area"}, {"type": "double", "name": "living_area"},
+    {"type": "long", "name": "rooms"}, {"type": "boolean", "name": "studio"}, {"type":
+    "double", "name": "total_area"}, {"type": "long", "name": "build_year"}, {"type":
+    "long", "name": "building_type_int"}, {"type": "double", "name": "latitude"},
+    {"type": "double", "name": "longitude"}, {"type": "double", "name": "ceiling_height"},
+    {"type": "long", "name": "flats_count"}, {"type": "long", "name": "floors_total"},
+    {"type": "boolean", "name": "has_elevator"}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+utc_time_created: '2026-11-27 22:52:11.090919'
