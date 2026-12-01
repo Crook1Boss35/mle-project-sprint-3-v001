@@ -148,8 +148,24 @@ done
 grafana=http://127.0.0.1:3000
 curl -fsS "$grafana/api/health"
 printf '\n'
-curl -fsS --user 'admin:sprint3-demo' "$grafana/api/datasources/uid/prometheus/health"
-printf '\n'
+docker compose --env-file services/.env -f services/docker-compose.yaml config --format json grafana |
+  python3 -c '
+from base64 import b64encode
+import json
+import sys
+from urllib.request import Request, urlopen
+
+config = json.load(sys.stdin)["services"]["grafana"]["environment"]
+user = config["GF_SECURITY_ADMIN_USER"]
+password = config["GF_SECURITY_ADMIN_PASSWORD"]
+credentials = b64encode(f"{user}:{password}".encode()).decode()
+request = Request(
+    f"{sys.argv[1]}/api/datasources/uid/prometheus/health",
+    headers={"Authorization": f"Basic {credentials}"},
+)
+with urlopen(request, timeout=10) as response:
+    print(response.read().decode())
+' "$grafana"
 ```
 
 В Prometheus первый запрос должен вернуть `up=1`, а второй — счётчик со значением не меньше `1`. У Grafana поле `database` должно иметь значение `ok`, а у проверки источника поле `status` — значение `OK`.
@@ -169,7 +185,9 @@ ssh -o ExitOnForwardFailure=yes -N \
   mle-vm
 ```
 
-Откройте [Prometheus Targets](http://127.0.0.1:19090/targets) и проверьте, что `ml-service:8000` имеет статус `UP`. Откройте [Grafana](http://127.0.0.1:13000/) и войдите с учебными данными `admin` / `sprint3-demo`. Если в `services/.env` заданы другие данные, используйте их также в проверке источника через `curl`.
+Откройте [Prometheus Targets](http://127.0.0.1:19090/targets) и проверьте, что `ml-service:8000` имеет статус `UP`. Откройте [Grafana](http://127.0.0.1:13000/) и войдите с учебными данными из `GRAFANA_USER` и `GRAFANA_PASS` в `services/.env`.
+
+Команда проверки источника использует итоговую конфигурацию Compose. Grafana применяет эти данные администратора при первом запуске с пустой базой. Если в существующей Grafana данные менялись, используйте действующий логин в `curl -fsS --user '<логин>' "$grafana/api/datasources/uid/prometheus/health"` и введите действующий пароль по запросу.
 
 После перезапуска ВМ повторите команды запуска Compose из начала раздела и заново откройте SSH-туннель. Именованные тома сохраняют данные Prometheus и настройки Grafana между запусками.
 
